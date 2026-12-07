@@ -20,7 +20,7 @@ import { useGameSessions } from '@/composables/game-sessions';
 import AutoStopCard from '@/components/AutoStopCard.vue';
 import { useRunningState } from '@/composables/running-state';
 import { cloneGame, loadSavedGames, refreshSavedGames, saveGames, serializeGames } from '@/composables/saved-games';
-import { GameActionsKey, getCurrentOS } from '@/constants/constants';
+import { GameActionsKey, getCurrentOS, isWindows } from '@/constants/constants';
 import { emit, listen } from '@tauri-apps/api/event';
 import { useFetchGameList } from '@/composables/fetch-gamelist';
 import { UseFuseOptions } from '@vueuse/integrations';
@@ -474,7 +474,7 @@ async function startForBatch(game: Game): Promise<string> {
     const steamId = getSteamId(game);
 
     // No real executable is listed: newer quests look for a Steam install, so use the Steam library if there is one.
-    if (real.length === 0 && steamId) {
+    if (real.length === 0 && steamId && isWindows) {
         const info = await fetchSteamInfo(steamId);
         if (info.steam_found) {
             if (!(await confirmSteamBatch())) {
@@ -489,7 +489,7 @@ async function startForBatch(game: Game): Promise<string> {
 
     const pick = real.find(exe => !exe.is_launcher) ?? real[0] ?? candidates[0];
     if (!pick) {
-        return 'no executable for Windows';
+        return 'no executable for this system';
     }
     const file = executableFileName(pick.name).toLowerCase();
     if (exeInUse(file)) {

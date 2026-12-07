@@ -12,14 +12,14 @@ export interface LogReportInfo {
 }
 
 /**
- * The whole app log as a text report: the app and Windows versions, then every line, with the
+ * The whole app log as a text report: the app and OS versions, then every line, with the
  * Windows user name and personal folder names removed so it is safe to attach to a public issue.
  */
 export function formatLogReport(info: LogReportInfo, logs: LogLine[]): string {
     const header = [
         'Discord Quest Completer log',
         `App version: ${info.version || 'unknown'}`,
-        `Windows: ${info.windows || 'unknown'}`,
+        `OS: ${info.windows || 'unknown'}`,
         info.game ? `Selected game: ${info.game}` : '',
         `Exported: ${info.exportedAt}`,
         `Lines: ${logs.length}`,

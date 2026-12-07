@@ -73,8 +73,8 @@ body:
   - type: input
     id: windows
     attributes:
-      label: Windows version
-      placeholder: "Windows 11 (10.0.26300)"
+      label: Operating system
+      placeholder: "Windows 11 (10.0.26300), macOS 15.1, Ubuntu 24.04"
     validations:
       required: false
 

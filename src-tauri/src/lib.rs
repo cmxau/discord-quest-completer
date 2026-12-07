@@ -131,6 +131,11 @@ async fn run_background_process(
     let game_folder_path = game_folder_path(&games_root(&handle), path, &app_id)?;
     let executable_path = game_folder_path.join(executable_rel_path(executable_name)?);
 
+    // Pressing Play twice must not start a second copy (Stop would only end one of them).
+    if processes::is_running(executable_name) {
+        return Ok("Already running".to_string());
+    }
+
     let mut cmd = std::process::Command::new(&executable_path);
     cmd.args(["--title", name]).current_dir(game_folder_path);
 
@@ -360,6 +365,15 @@ async fn launch_steam_game(
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or(exe_name);
 
+    if processes::is_running(&file_name) {
+        return Ok(steam::LaunchedSteamGame {
+            file_name,
+            exe_path: prepared.exe_path.to_string_lossy().to_string(),
+            manifest_from_steam: build.is_some(),
+            manifest_path: prepared.acf_path.to_string_lossy().to_string(),
+        });
+    }
+
     match std::process::Command::new(&prepared.exe_path)
         .args(["--title", &name])
         .current_dir(&prepared.game_dir)
@@ -533,7 +547,9 @@ pub fn run() {
         .on_window_event(|window, event| {
             // With "close to tray" on, the close button only hides the window.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if system::CLOSE_TO_TRAY.load(std::sync::atomic::Ordering::Relaxed) {
+                if system::CLOSE_TO_TRAY.load(std::sync::atomic::Ordering::Relaxed)
+                    && system::TRAY_OK.load(std::sync::atomic::Ordering::Relaxed)
+                {
                     api.prevent_close();
                     let _ = window.hide();
                 }
@@ -541,7 +557,10 @@ pub fn run() {
         })
         .setup(|app| {
             system::load_behavior(app.handle());
-            system::setup_tray(app)?;
+            // No tray (e.g. Linux without appindicator) must not stop the app from starting.
+            if let Err(e) = system::setup_tray(app) {
+                eprintln!("Tray icon unavailable: {e}");
+            }
             system::hide_window_if_started_minimized(app);
             // Remove fake Steam installs left behind if the app was closed while a game was running.
             // (Skipped when the user keeps Steam entries: those are meant to stay until removed.)
@@ -584,8 +603,12 @@ pub fn run() {
         .expect("error while building tauri application");
 
     app.run(|handle, event| {
-        if let tauri::RunEvent::Exit = event {
-            on_exit(handle);
+        match event {
+            tauri::RunEvent::Exit => on_exit(handle),
+            // Clicking the Dock icon while the window is hidden (close-to-tray) brings it back.
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Reopen { has_visible_windows: false, .. } => system::show_main_window(handle),
+            _ => {}
         }
     });
 }

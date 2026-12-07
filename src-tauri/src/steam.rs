@@ -754,6 +754,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(target_os = "linux", ignore = "relies on a case-insensitive file system (Windows, macOS)")]
     fn adopts_and_removes_legacy_leftovers() {
         let e = env("legacy");
         let acf = e.steamapps.join("appmanifest_4080220.acf");
@@ -860,6 +861,7 @@ mod tests {
 
     /// Regression: titles that broke the card's generated names in a check over every Steam-linked game.
     #[test]
+    #[cfg_attr(target_os = "linux", ignore = "Windows limits names to 255 characters; Linux to 255 bytes")]
     fn accepts_long_titles_in_any_script() {
         let e = env("long");
         // 100 characters of Japanese is 300 bytes: the limit is on characters, not bytes

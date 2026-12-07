@@ -31,7 +31,7 @@ export function withFallbackExecutable(game: Game): Game {
     return {
         ...game,
         executables: [{
-            name: getCurrentOS() === EXECUTABLE_OS.WINDOWS ? `${base}.exe` : base,
+            name: { [EXECUTABLE_OS.WINDOWS]: `${base}.exe`, [EXECUTABLE_OS.MAC]: `${base}.app` }[getCurrentOS()] ?? base,
             os: getCurrentOS(),
             is_launcher: false,
             is_auto_generated: true,

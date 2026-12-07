@@ -142,7 +142,7 @@ jobs:
           body: |
             ### Downloads
             - **Windows:** `*-setup.exe` (recommended), `.msi`, or the portable `discord-quest-completer-win-x64-*.zip` (extract it somewhere you can write to).
-            - **macOS:** `*_universal.dmg` (Apple Silicon and Intel). The builds are not signed or notarized: right-click the app and choose Open the first time.
+            - **macOS:** `*_universal.dmg` (Apple Silicon and Intel). The builds are not signed or notarized, so macOS blocks the first start: open System Settings → Privacy & Security and choose Open Anyway (or run `xattr -cr "/Applications/Discord Quest Completer.app"` in Terminal). Right-click → Open no longer works on recent macOS.
             - **Linux:** `.deb`, `.rpm` or `.AppImage`. Untested.
 
             ### Disclaimer

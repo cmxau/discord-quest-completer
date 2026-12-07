@@ -15,8 +15,15 @@ env:
 
 jobs:
   build-and-test:
-    name: Build and test (Windows)
-    runs-on: windows-latest
+    name: Build and test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-latest, name: macOS }
+          - { os: ubuntu-22.04, name: Linux }
     steps:
       - uses: actions/checkout@v4
 
@@ -36,6 +43,12 @@ jobs:
             src-tauri
             runner
 
+      - name: Install Linux system libraries
+        if: matrix.name == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -43,8 +56,14 @@ jobs:
       - name: Type-check and build the frontend
         run: pnpm build
 
+      # Only Windows bundles the separate runner exe; the other systems copy the app itself.
       - name: Build the dummy game runner
+        if: matrix.name == 'Windows'
         run: pnpm sync:runner
 
       - name: Rust tests
         run: cargo test --lib --manifest-path src-tauri/Cargo.toml
+
+      # Needs the permission manifest the Rust build just wrote.
+      - name: JS and Rust plugins agree on their commands
+        run: pnpm check:plugins

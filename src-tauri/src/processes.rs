@@ -26,6 +26,18 @@ pub fn register_child(exe_name: &str, child: Child) {
     children().entry(key).or_default().push(child);
 }
 
+/// Is a dummy process started under this exe file name still alive?
+pub fn is_running(exe_name: &str) -> bool {
+    let key = Path::new(exe_name)
+        .file_name()
+        .map(|n| n.to_string_lossy().to_lowercase())
+        .unwrap_or_else(|| exe_name.to_lowercase());
+    children().get_mut(&key).is_some_and(|list| {
+        list.retain_mut(|child| matches!(child.try_wait(), Ok(None)));
+        !list.is_empty()
+    })
+}
+
 /// File names (lowercase) of the dummy processes that are still running. Exited ones are reaped.
 #[tauri::command]
 pub fn running_exes() -> Vec<String> {
