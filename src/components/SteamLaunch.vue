@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { invoke } from '@tauri-apps/api/core';
 import { ask } from '@tauri-apps/plugin-dialog';
 import { useGlobalState } from '@/composables/app-state';
+import { isWindows } from '@/constants/constants';
 import { useSettings } from '@/composables/settings';
 import {
     defaultInstallFolder, fetchSteamInfo, getSteamId, guessExeName, launchSteamGame, type SteamInfo,
@@ -125,7 +126,7 @@ async function launch() {
 </script>
 
 <template>
-    <div v-if="steamId" class="card">
+    <div v-if="steamId && isWindows" class="card">
         <div class="mb-1 flex items-center justify-between">
             <h3 class="text-sm font-medium text-zinc-900 dark:text-white">Steam library</h3>
             <span class="chip">App {{ steamId }}</span>

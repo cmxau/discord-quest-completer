@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { getVersion } from '@tauri-apps/api/app';
 import { MAX_MINUTES, useSettings, useTheme, type SortOrder } from '@/composables/settings';
 import { useGlobalState } from '@/composables/app-state';
+import { isWindows } from '@/constants/constants';
 import { useDiscordStatus } from '@/composables/discord-status';
 import { useUpdates } from '@/composables/updates';
 import SettingRow from '@/components/SettingRow.vue';
@@ -34,16 +35,16 @@ onMounted(async () => {
     }
 });
 
-// ---- Start with Windows (kept in the Windows registry, so its state is read from there) ----
-const startWithWindows = ref(false);
+// ---- Start at sign-in (kept by the OS, so its state is read from there) ----
+const startAtSignIn = ref(false);
 const autostartBusy = ref(false);
 const autostartError = ref('');
 
 async function readAutostart() {
     try {
-        startWithWindows.value = await invoke<boolean>('get_autostart');
+        startAtSignIn.value = await invoke<boolean>('get_autostart');
     } catch {
-        startWithWindows.value = false;
+        startAtSignIn.value = false;
     }
 }
 onMounted(readAutostart);
@@ -57,13 +58,13 @@ async function applyAutostart(enabled: boolean) {
         autostartError.value = String(e);
     } finally {
         autostartBusy.value = false;
-        await readAutostart(); // show what Windows really has
+        await readAutostart(); // show what the OS really has
     }
 }
 
 function setStartMinimized(value: boolean) {
     settings.startMinimized = value;
-    if (startWithWindows.value) {
+    if (startAtSignIn.value) {
         applyAutostart(true); // rewrite the startup command with or without --minimized
     }
 }
@@ -143,7 +144,7 @@ const orders: { value: SortOrder; label: string }[] = [
         </section>
 
         <!-- 3. Steam -->
-        <section class="card">
+        <section v-if="isWindows" class="card">
             <h2 class="card-title">Steam library</h2>
             <SettingRow title="Keep Steam entries after a game stops" description="Off: the fake install is removed from your Steam library when the game stops or the app quits. On: it stays so you can run the game again, until you remove it below.">
                 <ToggleSwitch label="Keep Steam entries after a game stops" v-model="settings.keepSteamEntries" />
@@ -177,24 +178,24 @@ const orders: { value: SortOrder; label: string }[] = [
         <!-- 5. How the app behaves on your PC -->
         <section class="card divide-y divide-zinc-100 dark:divide-zinc-800">
             <h2 class="card-title pb-3">Startup &amp; tray</h2>
-            <SettingRow title="Start with Windows" description="Open the app when you sign in to Windows.">
-                <ToggleSwitch label="Start with Windows" :model-value="startWithWindows" :disabled="autostartBusy"
+            <SettingRow title="Start when I sign in" description="Open the app automatically when you sign in to this computer.">
+                <ToggleSwitch label="Start when I sign in" :model-value="startAtSignIn" :disabled="autostartBusy"
                     @update:model-value="applyAutostart" />
                 <template #extra>
                     <p v-if="autostartError" class="mt-1 break-words text-xs text-red-500">{{ autostartError }}</p>
                 </template>
             </SettingRow>
-            <SettingRow title="Start minimized to the tray" description="When Windows starts the app, keep it in the tray instead of opening the window.">
+            <SettingRow title="Start minimized to the tray" description="When the app starts at sign-in, keep it in the tray instead of opening the window.">
                 <ToggleSwitch label="Start minimized to the tray" :model-value="settings.startMinimized" @update:model-value="setStartMinimized" />
             </SettingRow>
-            <SettingRow title="Close button hides to the tray" description="Keep running in the background. Use the tray icon to open the window again or to quit.">
+            <SettingRow title="Close button hides to the tray" description="Keep running in the background. Use the tray icon to open the window again or to quit. On Linux this needs a system tray (GNOME needs the AppIndicator extension), otherwise the window stays open.">
                 <ToggleSwitch label="Close button hides to the tray" v-model="settings.closeToTray" />
             </SettingRow>
         </section>
 
         <section class="card divide-y divide-zinc-100 dark:divide-zinc-800">
             <h2 class="card-title pb-3">Appearance</h2>
-            <SettingRow title="Theme" description="Follow Windows, or always use light or dark.">
+            <SettingRow title="Theme" description="Follow the system, or always use light or dark.">
                 <div class="inline-flex rounded-lg border border-zinc-200 p-0.5 dark:border-zinc-700" role="radiogroup" aria-label="Theme">
                     <button v-for="option in themes" :key="option.value" role="radio" :aria-checked="themeChoice === option.value"
                         class="rounded-md px-3 py-1 text-xs font-medium transition"

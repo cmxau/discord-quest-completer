@@ -4,7 +4,7 @@ import StatusBanners from '@/components/StatusBanners.vue';
 import { useTheme } from '@/composables/settings';
 import { Pages, useGlobalState } from '@/composables/app-state';
 
-// Applies the saved theme (light, dark or follow Windows) at startup; it is changed in Settings.
+// Applies the saved theme (light, dark or follow the system) at startup; it is changed in Settings.
 useTheme();
 
 const { page, setPage } = useGlobalState();

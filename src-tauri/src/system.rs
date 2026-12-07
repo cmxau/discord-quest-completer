@@ -20,6 +20,8 @@ use tauri::{
 
 /// The window's close button hides the window to the tray instead of quitting.
 pub static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(false);
+/// The tray icon exists. Without it, hiding the window on close would leave no way to get it back.
+pub static TRAY_OK: AtomicBool = AtomicBool::new(false);
 /// Quitting stops the dummy games (and, unless Steam entries are kept, removes the ones they made).
 pub static STOP_ON_EXIT: AtomicBool = AtomicBool::new(true);
 /// Steam entries stay in the Steam library after the game stops, until the user removes them.
@@ -98,21 +100,33 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
     let mut tray = TrayIconBuilder::new()
         .tooltip("Discord Quest Completer")
         .menu(&menu)
-        .show_menu_on_left_click(false)
+        // macOS shows the menu on a normal click; elsewhere a left click opens the window.
+        .show_menu_on_left_click(cfg!(target_os = "macos"))
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_main_window(app),
             "quit" => app.exit(0),
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
+            if cfg!(target_os = "macos") {
+                return;
+            }
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
                 show_main_window(tray.app_handle());
             }
         });
+    // macOS wants a monochrome "template" image it can tint for light and dark menu bars
+    // (made by scripts/make-tray-icon.mjs); elsewhere the colour app icon is fine.
+    #[cfg(target_os = "macos")]
+    {
+        tray = tray.icon(tauri::include_image!("icons/tray-template.png")).icon_as_template(true);
+    }
+    #[cfg(not(target_os = "macos"))]
     if let Some(icon) = app.default_window_icon() {
         tray = tray.icon(icon.clone());
     }
     tray.build(app)?;
+    TRAY_OK.store(true, Ordering::Relaxed);
     Ok(())
 }
 
@@ -434,7 +448,11 @@ pub async fn get_autostart() -> bool {
 pub async fn set_autostart(enabled: bool, minimized: bool) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
         if enabled {
-            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+            // Inside an AppImage the running exe is in a temporary mount; the AppImage file is what persists.
+            let exe = std::env::var_os("APPIMAGE")
+                .map(std::path::PathBuf::from)
+                .map_or_else(std::env::current_exe, Ok)
+                .map_err(|e| e.to_string())?;
             #[cfg(windows)]
             return autostart_write(RUN_VALUE, Some(&autostart_command(&exe, minimized)));
             #[cfg(not(windows))]

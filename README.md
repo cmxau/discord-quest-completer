@@ -56,6 +56,8 @@ The release builds below are for Windows. On macOS and Linux, build from source,
 Requirements: Windows 11 (Windows 10 should work) and Microsoft WebView2, which ships with Windows 11. On older systems install it from [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2).
 
 > [!TIP]
+> On macOS the app is not notarized: if it is blocked, open System Settings → Privacy & Security and choose Open Anyway (or run `xattr -cr` on the app). Steam library launching is Windows-only.
+
 > Windows SmartScreen and some antivirus programs may flag the app because it is unsigned and starts small helper executables. You can inspect and build the source yourself, see [Development](#development).
 
 ## Usage

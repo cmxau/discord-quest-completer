@@ -39,10 +39,16 @@ pub fn kill_by_name(name: &str) -> Result<(), String> {
     #[cfg(not(windows))]
     let out = {
         let escaped: String = name.chars().flat_map(|c| if "\\.^$|?*+()[]{}".contains(c) { vec!['\\', c] } else { vec![c] }).collect();
-        Command::new("pkill").args(["-f", "--", &format!("/{escaped}(/.*)? --title ")]).output()
+        let pattern = if name.ends_with(".app") {
+            format!("/{escaped}/Contents/MacOS/[^/]+ --title ")
+        } else {
+            format!("/{escaped} --title ")
+        };
+        Command::new("pkill").args(["-f", "--", &pattern]).output()
     };
     let out = out.map_err(|e| format!("Failed to stop the process: {e}"))?;
-    if out.status.success() {
+    // pkill exits 1 when nothing matched: the game had already exited, which is what Stop wanted.
+    if out.status.success() || (cfg!(not(windows)) && out.status.code() == Some(1)) {
         Ok(())
     } else {
         Err(format!("Failed to stop process: {}", String::from_utf8_lossy(&out.stderr)))

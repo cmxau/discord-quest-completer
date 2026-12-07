@@ -14,6 +14,7 @@ Package manager is pnpm; Rust toolchain and Tauri prerequisites required.
 pnpm install
 pnpm sync:runner            # builds ./runner and copies quest-runner.exe into src-tauri/resources/
 pnpm tauri dev              # run app (starts vite on :1420 via beforeDevCommand)
+pnpm check:plugins          # JS and Rust Tauri plugins must invoke/provide the same commands (needs a Rust build first)
 pnpm build                  # vue-tsc --noEmit && vite build (frontend typecheck + build)
 cargo test --lib --manifest-path src-tauri/Cargo.toml   # Rust unit tests
 pnpm tauri build            # full bundle
