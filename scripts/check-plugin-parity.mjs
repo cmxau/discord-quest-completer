@@ -14,7 +14,7 @@ const manifests = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
 let failed = false;
 const lock = readFileSync('src-tauri/Cargo.lock', 'utf8');
-const rustVersion = crate => lock.match(new RegExp(`name = "${crate}"\\nversion = "([^"]+)"`))?.[1];
+const rustVersion = crate => lock.match(new RegExp(`name = "${crate}"\\r?\\nversion = "([^"]+)"`))?.[1];
 const minor = v => v?.split('.').slice(0, 2).join('.');
 for (const dir of readdirSync('node_modules/@tauri-apps').filter(d => d.startsWith('plugin-'))) {
   const plugin = dir.slice('plugin-'.length);
