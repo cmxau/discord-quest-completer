@@ -12,6 +12,12 @@
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D4" alt="Windows, macOS, Linux" />
 </p>
 
+> [!WARNING]
+> **This project is no longer maintained, and using it for Quests is not recommended.**
+> Discord now sends warnings to accounts with "unusual Quest activity" and says faking Quest completion
+> with scripts or tools violates its Inauthentic Engagement policy. A repeat can lead to Quest access being
+> limited. No further development or fixes are planned. The code stays available for reference and learning.
+
 > [!NOTE]
 > This project builds on
 > [markterence/discord-quest-completer](https://github.com/markterence/discord-quest-completer) by
@@ -159,7 +165,7 @@ This project would not exist without the original work:
 
 ## Risk
 
-Using this tool carries a risk. Discord can change how it detects games at any time, may warn or restrict accounts that complete quests this way, and nobody outside Discord knows exactly what it looks for. Use it only if you accept that. The app shows a short note about this the first time it starts.
+Using this tool carries a real risk, and Discord has started acting on it: accounts have received a warning for "unusual Quest activity", with limited Quest access as the next step. Discord can change how it detects games at any time, may warn or restrict accounts that complete quests this way, and nobody outside Discord knows exactly what it looks for. Use it only if you accept that. The app shows a short note about this the first time it starts.
 
 Some quests can't be completed here at all: those that need the real app from another store (for example Opera GX, or Epic and Xbox exclusives) have no executable a stand-in could pretend to be. The app says so when you select such a game.
 
