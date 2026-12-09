@@ -9,9 +9,13 @@
             <span>Discord lists no executable for this game, so a name was generated from its title. Discord may not detect it.</span>
         </p>
 
-        <p v-if="filteredExecutables.length === 0" class="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
-            Discord has not registered any launchable executables for this game, or none are available for your
-            platform ({{ currentPlatform }}).
+        <p v-if="filteredExecutables.length === 0 && !steamCardShown" class="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
+            <span class="font-semibold">This quest can't be completed with this tool.</span>
+            It needs the real app, installed from its own store (for example Opera GX, or an Epic or Xbox exclusive), and Discord lists no
+            executable for {{ currentPlatform }} that a stand-in could pretend to be.
+        </p>
+        <p v-else-if="filteredExecutables.length === 0" class="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
+            Discord lists no executable for this game on {{ currentPlatform }}. Use the Steam library card below instead.
         </p>
 
         <div class="space-y-2 text-xs">
@@ -46,11 +50,12 @@
 </template>
 
 <script setup lang="ts">
-import { GameActionsKey, getCurrentOS } from '@/constants/constants';
+import { GameActionsKey, getCurrentOS, isWindows } from '@/constants/constants';
 import { GameActionsProvider, type Game, type GameExecutable } from '@/types/types';
 import { path } from '@tauri-apps/api';
 import { executableBreadcrumbs, executableDirectory, executableFileName, isValidExecutablePath } from '@/utils/executable-path';
 import { computed, inject } from 'vue';
+import { getSteamId } from '@/composables/steam-launch';
 
 const props = defineProps<{
     game: Game
@@ -68,6 +73,8 @@ const validExecutables = computed(() =>
 );
 
 const currentPlatform = getCurrentOS();
+// The Steam library card only exists on Windows.
+const steamCardShown = computed(() => isWindows && !!getSteamId(props.game));
 
 // Only executables built for this OS can be launched here.
 const filteredExecutables = computed(() =>

@@ -45,7 +45,7 @@ const {
     isReadyDiscord,
     allFetchDone,
 } = useFetchGameList()
-const { addLog, refreshRequest, isGameListLoading, selectedGameLabel, page, rpcOwner } = useGlobalState();
+const { addLog, reportError, refreshRequest, isGameListLoading, selectedGameLabel, page, rpcOwner } = useGlobalState();
 const { settings } = useSettings();
 watch(refreshRequest, () => fetchGameList());
 watch(
@@ -203,7 +203,12 @@ async function createDummyGame(game: Game | null, executable: GameExecutable) {
             executable_name: executable.filename,
             app_id: gameToInstall.id,
         }
-        const result = await invoke('create_fake_game', payload)
+        try {
+            await invoke('create_fake_game', payload)
+        } catch (error) {
+            reportError(`Could not create the stand-in for ${game.name}: ${error}`);
+            return false;
+        }
         gameToInstall.is_installed = true;
         executableItem.is_installed = true;
         return true;
@@ -218,9 +223,6 @@ async function installAndPlay({game, executable}: {game: Game, executable: GameE
     const gameCreated = await createDummyGame(game, executable);
     if (gameCreated) {
         playGame({game, executable});
-    } else {
-        console.error('Failed to create game');
-        addLog('error', 'Failed to create game');
     }
 }
 // Play game function
@@ -250,7 +252,7 @@ async function playGame({game, executable}: {game: Game, executable: GameExecuta
        
     } catch (error) {
         console.error('Failed to launch game:', error);
-        addLog('error', `Failed to launch ${game.name}: ${error}`);
+        reportError(`Could not start ${game.name}: ${error}`);
     }
 }
 
@@ -274,7 +276,7 @@ async function stopPlaying({game, executable}: {game: Game, executable: GameExec
         } catch (error) {
             console.error('Failed to stop game process:', error);
             const errorMessage = (error instanceof Error) ? error.message : String(error);
-            addLog('error', 'Failed to stop game process' + errorMessage);
+            reportError(`Could not stop ${game.name}: ${errorMessage}`);
         } finally {
             // Even if stopping fails, the process is treated as stopped.
             executableItem.is_running = false;
@@ -299,7 +301,7 @@ async function stopGame(game: Game) {
             const removed = await stopSteamGame(game);
             addLog('info', removed ? `Removed Steam library entry for ${game.name}` : `Stopped ${game.name}; its Steam library entry is kept`);
         } catch (error) {
-            addLog('error', `Failed to clean up Steam library entry for ${game.name}: ${error}`);
+            reportError(`Could not remove the Steam library entry for ${game.name}: ${error}`);
         }
     }
     if (game.uid && game.uid === rpcGameUid.value) {
