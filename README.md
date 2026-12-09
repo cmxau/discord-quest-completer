@@ -58,7 +58,14 @@ Requirements: Windows 11 (Windows 10 should work) and Microsoft WebView2, which 
 > [!TIP]
 > On macOS the app is not notarized: if it is blocked, open System Settings → Privacy & Security and choose Open Anyway (or run `xattr -cr` on the app). Steam library launching is Windows-only.
 
-> Windows SmartScreen and some antivirus programs may flag the app because it is unsigned and starts small helper executables. You can inspect and build the source yourself, see [Development](#development).
+### Verifying a download
+
+Every release is built by [GitHub Actions](.github/workflows/release.yml) from this public source, not on a personal machine. Windows SmartScreen and some antivirus programs may still flag the app (a false positive): it is unsigned and starts small helper executables, which is also what unwanted software does. Each release comes with:
+
+- **`SHA256SUMS.txt`**: check a file with `sha256sum -c SHA256SUMS.txt --ignore-missing` (Linux), `shasum -a 256 -c SHA256SUMS.txt --ignore-missing` (macOS) or `Get-FileHash <file>` (Windows PowerShell) and compare the result.
+- **Build provenance**: GitHub's attestation that the file came from this repository's workflow. Verify it with `gh attestation verify <file> --repo cmxau/discord-quest-completer`.
+
+You can also read the source and build it yourself, see [Development](#development).
 
 ## Usage
 
@@ -149,6 +156,12 @@ This project would not exist without the original work:
 - The r/DiscordQuests community, for documenting the Steam manifest method that the Steam library
   feature automates
   ([discussion](https://www.reddit.com/r/DiscordQuests/comments/1rhvwn9/method_for_completing_the_quests_for_marathon_and/)).
+
+## Risk
+
+Using this tool carries a risk. Discord can change how it detects games at any time, may warn or restrict accounts that complete quests this way, and nobody outside Discord knows exactly what it looks for. Use it only if you accept that. The app shows a short note about this the first time it starts.
+
+Some quests can't be completed here at all: those that need the real app from another store (for example Opera GX, or Epic and Xbox exclusives) have no executable a stand-in could pretend to be. The app says so when you select such a game.
 
 ## Disclaimer
 

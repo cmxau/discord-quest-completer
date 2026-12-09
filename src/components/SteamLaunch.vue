@@ -12,7 +12,7 @@ import type { Game } from '@/types/types';
 
 const props = defineProps<{ game: Game }>();
 
-const { addLog } = useGlobalState();
+const { addLog, reportError } = useGlobalState();
 const { settings } = useSettings();
 
 const steamId = computed(() => getSteamId(props.game));
@@ -118,7 +118,7 @@ async function launch() {
         addLog('info', `Launched ${props.game.name} from the Steam library: ${launched.exe_path}`);
     } catch (e) {
         error.value = String(e);
-        addLog('error', `Steam launch failed: ${e}`);
+        reportError(`Steam launch failed: ${e}`);
     } finally {
         launching.value = false;
     }

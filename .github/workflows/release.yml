@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write       # build-provenance attestation
+  attestations: write
 
 env:
   CARGO_TERM_COLOR: always
@@ -132,6 +134,20 @@ jobs:
           path: dist-files
           merge-multiple: true
 
+      # The downloaded artifacts keep their build folders; put every file side by side first.
+      - name: Collect the files and write SHA-256 checksums
+        run: |
+          mkdir release-files
+          find dist-files -type f -exec mv -t release-files {} +
+          cd release-files
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-files/*
+
       - name: Create the draft release
         uses: softprops/action-gh-release@v2
         with:
@@ -145,6 +161,9 @@ jobs:
             - **macOS:** `*_universal.dmg` (Apple Silicon and Intel). The builds are not signed or notarized, so macOS blocks the first start: open System Settings → Privacy & Security and choose Open Anyway (or run `xattr -cr "/Applications/Discord Quest Completer.app"` in Terminal). Right-click → Open no longer works on recent macOS.
             - **Linux:** `.deb`, `.rpm` or `.AppImage`. Untested.
 
+            ### Verify your download
+            `SHA256SUMS.txt` lists the checksum of every file, and each file has a GitHub build-provenance attestation: `gh attestation verify <file> --repo ${{ github.repository }}`. Antivirus false positives are expected for this unsigned app; see the README.
+
             ### Disclaimer
             This tool is intended for educational purposes and personal use. Please respect Discord's terms of service and game publishers' rights. The authors are not liable for any damages, account suspensions or other consequences of using this software. Use at your own risk. This project is not affiliated with, endorsed by, or connected to Discord.
-          files: dist-files/**
+          files: release-files/*

@@ -32,6 +32,10 @@ export interface UseGlobalStateReturn {
     requestGameListRefresh: () => void,
     /** Who owns the single Rich Presence connection: a game's Test RPC, a custom activity, or nobody. */
     rpcOwner: ShallowRef<'game' | 'custom' | null>,
+    /** The latest failure to show in the banner at the top (also written to the log); '' when none. */
+    lastError: ShallowRef<string>,
+    /** Log an error and show it in the banner. */
+    reportError: (message: string) => void,
 }
 export const useGlobalState = createGlobalState(
   () => {
@@ -45,6 +49,7 @@ export const useGlobalState = createGlobalState(
     const selectedGameLabel = shallowRef('')
     const isGameListLoading = shallowRef(false)
     const rpcOwner = shallowRef<'game' | 'custom' | null>(null)
+    const lastError = shallowRef('')
     function requestGameListRefresh() {
       refreshRequest.value++
     }
@@ -73,6 +78,11 @@ export const useGlobalState = createGlobalState(
       logs.value.push({ type: type as 'info' | 'error' | 'warning' | 'debug', message: formattedLog, timestamp: new Date() });
     }
 
+    function reportError(message: string) {
+      addLog('error', message)
+      lastError.value = message
+    }
+
     function clearLogs() {
       logs.value = []
     }
@@ -90,7 +100,9 @@ export const useGlobalState = createGlobalState(
         selectedGameLabel,
         isGameListLoading,
         requestGameListRefresh,
-        rpcOwner
+        rpcOwner,
+        lastError,
+        reportError
     } as UseGlobalStateReturn
   }
 )
