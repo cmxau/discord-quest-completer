@@ -1,6 +1,6 @@
 [package]
 name = "discord-quest-completer"
-version = "26.11.2"
+version = "26.11.3"
 description = "Complete Discord Quests without installing the games"
 authors = ["cmxau"]
 license = "MIT"
