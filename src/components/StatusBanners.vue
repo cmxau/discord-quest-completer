@@ -58,7 +58,7 @@ async function openRelease() {
             class="flex items-center gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-700 dark:text-amber-400">
             <span class="min-w-0 flex-1">
                 <span class="font-semibold">Use at your own risk.</span>
-                Discord can change how it detects games and may warn or restrict accounts that complete quests this way. Nobody outside Discord knows exactly what it looks for.
+                This project is no longer maintained. Discord now warns accounts for faking Quest activity and may limit Quest access after repeat warnings.
             </span>
             <button class="shrink-0 rounded-md px-2 py-1 font-medium hover:bg-amber-500/20" @click="riskAccepted = true">I understand</button>
         </div>
